@@ -1,0 +1,6 @@
+{
+  "name": "ÉLORA — Luxury Women's Fashion",
+  "description": "Elegance Begins With You. A modern luxury women's fashion storefront featuring dresses, tops, ethnic wear, western wear, and occasion ensembles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
