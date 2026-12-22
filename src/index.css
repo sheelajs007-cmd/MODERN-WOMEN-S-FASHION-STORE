@@ -18,9 +18,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 64px;
     font-family: var(--font-sans);
     background-color: #F8F5F0;
     color: #171717;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 72px;
+    }
   }
 
   h1, h2, h3, .font-serif-display {

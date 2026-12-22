@@ -1,13 +1,16 @@
 import { CategoryMeta, ImageVariant, Product, Size } from '../types';
+import { SAREE_FREE_SIZE } from '../utils/format';
 
 // Exact generated campaign & editorial photography paths
 export const MEDIA = {
   hero: '/src/assets/images/elora_hero_editorial_1797691511799.jpg',
+  heroSaree: '/src/assets/images/elora_hero_stonework_saree.jpg',
   dresses: '/src/assets/images/elora_cat_dresses_1797691513077.jpg',
   tops: '/src/assets/images/elora_cat_tops_1797691512704.jpg',
   ethnic: '/src/assets/images/elora_cat_ethnic_1797691514373.jpg',
   western: '/src/assets/images/elora_cat_western_1797691512681.jpg',
   occasion: '/src/assets/images/elora_cat_occasion_1797691513854.jpg',
+  occasionSaree: '/src/assets/images/elora_cat_occasion_saree.jpg',
 };
 
 const FULL_SIZES: Size[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -41,6 +44,31 @@ function buildViews(
       objectPosition: 'center 20%',
       filter: tone,
       backdrop: '#EAE3D8',
+    },
+  ];
+}
+
+function buildTwoViews(
+  primary: string,
+  alt: string,
+  tone?: string,
+  primaryPos = 'center 18%'
+): ImageVariant[] {
+  return [
+    {
+      src: primary,
+      alt: `${alt} — full editorial silhouette`,
+      objectPosition: primaryPos,
+      filter: tone,
+      backdrop: '#F3EFE8',
+    },
+    {
+      src: primary,
+      alt: `${alt} — neckline and drape detail`,
+      objectPosition: '50% 16%',
+      scale: 1.38,
+      filter: tone,
+      backdrop: '#EFE9E0',
     },
   ];
 }
@@ -516,13 +544,13 @@ export const PRODUCTS: Product[] = [
     care: 'Dry clean only. Store wrapped in unbleached muslin.',
     fit: '5.5m Saree length + 0.9m unstitched blouse fabric.',
     origin: 'Handwoven in Varanasi, India',
-    sizes: FULL_SIZES,
+    sizes: [SAREE_FREE_SIZE],
     colors: [
       { name: 'Ivory Gold', hex: '#E8DAC2' },
       { name: 'Champagne', hex: '#D8C8B5' },
       { name: 'Antique Gold', hex: '#B08D57' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.occasion, 'Meera Handwoven Banarasi Silk Saree'),
+    images: buildTwoViews(MEDIA.ethnic, 'Meera Handwoven Banarasi Silk Saree'),
     isNew: true,
     isBestSeller: true,
     dateAdded: '2026-12-17',
@@ -551,7 +579,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Gold', hex: '#B08D57' },
       { name: 'Beige', hex: '#D8C8B5' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.dresses, 'Aanya Ivory Zari Anarkali Ensemble', 'sepia(0.14) brightness(1.02)', 'center 12%'),
+    images: buildTwoViews(MEDIA.ethnic, 'Aanya Ivory Zari Anarkali Ensemble', 'sepia(0.14) brightness(1.02)', 'center 12%'),
     isTrending: true,
     isBestSeller: true,
     dateAdded: '2026-12-13',
@@ -580,7 +608,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Warm Sand', hex: '#D8C8B5' },
       { name: 'Rosewood', hex: '#9E7B70' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.tops, 'Kavya Chanderi Embroidered Kurti', 'brightness(0.97) saturate(0.92)', '50% 25%'),
+    images: buildTwoViews(MEDIA.ethnic, 'Kavya Chanderi Embroidered Kurti', 'brightness(0.97) saturate(0.92)', '50% 25%'),
     isNew: true,
     dateAdded: '2026-12-09',
   },
@@ -608,7 +636,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Gold', hex: '#B08D57' },
       { name: 'Ivory', hex: '#F4F0E8' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.hero, 'Rhea Tissue Silk Salwar Suit Set', 'sepia(0.26) contrast(1.04) brightness(0.95)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Rhea Tissue Silk Salwar Suit Set', 'sepia(0.26) contrast(1.04) brightness(0.95)'),
     isTrending: true,
     dateAdded: '2026-12-05',
   },
@@ -636,7 +664,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Beige', hex: '#D8C8B5' },
       { name: 'Sage Mist', hex: '#C2C1B4' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.dresses, 'Tara Chikankari Festive Ethnic Set', 'grayscale(0.22) brightness(1.04)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Tara Chikankari Festive Ethnic Set', 'grayscale(0.22) brightness(1.04)'),
     isBestSeller: true,
     dateAdded: '2026-11-30',
   },
@@ -658,13 +686,13 @@ export const PRODUCTS: Product[] = [
     care: 'Dry clean only.',
     fit: '5.5m Saree + 0.9m matching raw silk blouse piece.',
     origin: 'Artisan-painted in Udaipur Studio',
-    sizes: FULL_SIZES,
+    sizes: [SAREE_FREE_SIZE],
     colors: [
       { name: 'Champagne', hex: '#E6D8C5' },
       { name: 'Ivory', hex: '#F5F0E8' },
       { name: 'Warm Sand', hex: '#D1BEA5' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.hero, 'Devika Organza Floral Handpainted Saree', 'contrast(0.95) brightness(1.05)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Devika Organza Floral Handpainted Saree', 'contrast(0.95) brightness(1.05)'),
     dateAdded: '2026-11-20',
   },
   {
@@ -689,7 +717,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Ivory', hex: '#F4F0E8' },
       { name: 'Charcoal', hex: '#2D2B28' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.tops, 'Zoya Handloom Linen Short Kurti', 'sepia(0.18) saturate(0.8)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Zoya Handloom Linen Short Kurti', 'sepia(0.18) saturate(0.8)'),
     dateAdded: '2026-11-12',
   },
 
@@ -909,13 +937,13 @@ export const PRODUCTS: Product[] = [
     care: 'Dry clean only. Refold along alternate creases every 6 months.',
     fit: '5.5m Saree + 1m brocade blouse fabric.',
     origin: 'Handwoven in Varanasi, India',
-    sizes: FULL_SIZES,
+    sizes: [SAREE_FREE_SIZE],
     colors: [
       { name: 'Antique Gold', hex: '#B08D57' },
       { name: 'Ivory Gold', hex: '#EDE2CE' },
       { name: 'Champagne', hex: '#DFCDB1' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.occasion, 'Nadia Gold Zari Wedding Saree', 'sepia(0.28) contrast(1.06) brightness(0.95)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Nadia Gold Zari Wedding Saree', 'sepia(0.28) contrast(1.06) brightness(0.95)'),
     isNew: true,
     isTrending: true,
     dateAdded: '2026-12-14',
@@ -972,7 +1000,7 @@ export const PRODUCTS: Product[] = [
       { name: 'Ivory', hex: '#F3EEE4' },
       { name: 'Champagne', hex: '#DFCEB5' },
     ],
-    images: buildViews(MEDIA.ethnic, MEDIA.hero, 'Aadhya Festive Brocade Suit Set', 'contrast(1.05) brightness(0.94) sepia(0.2)'),
+    images: buildTwoViews(MEDIA.ethnic, 'Aadhya Festive Brocade Suit Set', 'contrast(1.05) brightness(0.94) sepia(0.2)'),
     isTrending: true,
     dateAdded: '2026-12-04',
   },
@@ -1021,13 +1049,13 @@ export const PRODUCTS: Product[] = [
     care: 'Dry clean only.',
     fit: 'Pre-stitched waist with discreet side zip.',
     origin: 'Hand-finished in New Delhi Studio',
-    sizes: FULL_SIZES,
+    sizes: [SAREE_FREE_SIZE],
     colors: [
       { name: 'Champagne', hex: '#E3D3BB' },
       { name: 'Ivory', hex: '#F4F0E8' },
       { name: 'Espresso', hex: '#352A23' },
     ],
-    images: buildViews(MEDIA.occasion, MEDIA.ethnic, 'Amara Festive Draped Pre-Stitched Saree', 'sepia(0.24) brightness(1.06)'),
+    images: buildTwoViews(MEDIA.occasion, 'Amara Festive Draped Pre-Stitched Saree', 'sepia(0.24) brightness(1.06)'),
     dateAdded: '2026-11-19',
   },
 ];

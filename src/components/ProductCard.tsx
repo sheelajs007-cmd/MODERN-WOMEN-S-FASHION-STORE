@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Eye, ShoppingBag, Star } from 'lucide-react';
 import { Product, Size } from '../types';
-import { formatINR } from '../utils/format';
+import { SAREE_FREE_SIZE, formatINR, isSareeProduct } from '../utils/format';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import EditorialImage from './EditorialImage';
@@ -17,6 +17,7 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
   const { addToCart } = useCart();
   const [sizePromptOpen, setSizePromptOpen] = useState(false);
 
+  const isSaree = isSareeProduct(product);
   const wishlisted = isWishlisted(product.id);
   const primaryImage = product.images[0];
   const secondaryImage = product.images[1];
@@ -146,6 +147,10 @@ export default function ProductCard({ product, onQuickView }: ProductCardProps) 
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                if (isSaree) {
+                  addToCart(product, SAREE_FREE_SIZE, product.colors[0].name, 1, true);
+                  return;
+                }
                 setSizePromptOpen(true);
               }}
               className="w-full h-10 bg-[#171717]/92 hover:bg-[#171717] text-[#F8F5F0] text-[11px] tracking-[0.1em] uppercase font-medium flex items-center justify-center gap-2 transition-colors"

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, Star, Heart, ArrowRight } from 'lucide-react';
+import { X, Star, Heart, ArrowRight, Check } from 'lucide-react';
 import { Product, Size } from '../types';
-import { formatINR } from '../utils/format';
+import { SAREE_FREE_SIZE, formatINR, isSareeProduct } from '../utils/format';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import EditorialImage from './EditorialImage';
@@ -22,7 +22,7 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(null);
+      setSelectedSize(isSareeProduct(product) ? SAREE_FREE_SIZE : null);
       setSelectedColor(product.colors[0].name);
       setActiveImgIdx(0);
       setSizeError(false);
@@ -30,24 +30,32 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
   }, [product]);
 
   useEffect(() => {
+    if (!product) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (product) window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [product, onClose]);
 
   if (!product) return null;
 
+  const isSaree = isSareeProduct(product);
   const wishlisted = isWishlisted(product.id);
   const activeImg = product.images[activeImgIdx] || product.images[0];
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
+    const sizeToAdd = isSaree ? SAREE_FREE_SIZE : selectedSize;
+    if (!sizeToAdd) {
       setSizeError(true);
       return;
     }
-    addToCart(product, selectedSize, selectedColor || product.colors[0].name, 1, true);
+    addToCart(product, sizeToAdd, selectedColor || product.colors[0].name, 1, true);
     onClose();
   };
 
@@ -85,7 +93,11 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
               className="w-full h-full"
             />
           </div>
-          <div className="grid grid-cols-3 gap-2 p-3 bg-[#F2EDE6]">
+          <div
+            className={`grid ${
+              product.images.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'
+            } gap-2 p-3 bg-[#F2EDE6]`}
+          >
             {product.images.map((img, i) => (
               <button
                 key={i}
@@ -176,37 +188,55 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
 
           {/* Size selection */}
           <div className="mt-6">
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs text-[#665F57]">
-                Select Size {selectedSize ? <span className="text-[#171717] font-medium">— {selectedSize}</span> : ''}
-              </p>
-              {sizeError && (
-                <span className="text-xs text-[#9C2F2F] font-medium">
-                  Please choose a size
-                </span>
-              )}
-            </div>
-            <div className="grid grid-cols-6 gap-2">
-              {product.sizes.map((size) => (
+            {isSaree ? (
+              <>
+                <p className="text-xs text-[#665F57] mb-2">
+                  Size <span className="text-[#171717] font-medium">— {SAREE_FREE_SIZE}</span>
+                </p>
                 <button
-                  key={size}
                   type="button"
-                  onClick={() => {
-                    setSelectedSize(size);
-                    setSizeError(false);
-                  }}
-                  className={`h-10 text-xs font-medium border transition-colors ${
-                    selectedSize === size
-                      ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
-                      : sizeError
-                      ? 'bg-white border-[#C48282] text-[#171717]'
-                      : 'bg-white border-[#E4DDD2] text-[#171717] hover:border-[#171717]'
-                  }`}
+                  aria-pressed="true"
+                  className="w-full h-10 px-3 text-xs font-medium border bg-[#171717] text-[#F8F5F0] border-[#171717] inline-flex items-center justify-center gap-2"
                 >
-                  {size}
+                  <Check className="w-3.5 h-3.5 text-[#B08D57] shrink-0" strokeWidth={2} />
+                  <span>{SAREE_FREE_SIZE}</span>
                 </button>
-              ))}
-            </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs text-[#665F57]">
+                    Select Size {selectedSize ? <span className="text-[#171717] font-medium">— {selectedSize}</span> : ''}
+                  </p>
+                  {sizeError && (
+                    <span className="text-xs text-[#9C2F2F] font-medium">
+                      Please choose a size
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {product.sizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSize(size);
+                        setSizeError(false);
+                      }}
+                      className={`h-10 text-xs font-medium border transition-colors ${
+                        selectedSize === size
+                          ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
+                          : sizeError
+                          ? 'bg-white border-[#C48282] text-[#171717]'
+                          : 'bg-white border-[#E4DDD2] text-[#171717] hover:border-[#171717]'
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           <div className="mt-7 flex gap-3">

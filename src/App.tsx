@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import Toast from './components/Toast';
+import FloatingWhatsAppButton from './components/FloatingWhatsAppButton';
 import HomePage from './pages/HomePage';
 import ShopPage from './pages/ShopPage';
 import ProductDetailPage from './pages/ProductDetailPage';
@@ -18,6 +19,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import AuthPage from './pages/AuthPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import SareesCollectionPage from './pages/SareesCollectionPage';
+import TopsCollectionPage from './pages/TopsCollectionPage';
 
 export default function App() {
   return (
@@ -34,6 +37,8 @@ export default function App() {
                   <Routes>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/shop" element={<ShopPage />} />
+                    <Route path="/collections/sarees" element={<SareesCollectionPage />} />
+                    <Route path="/collections/tops" element={<TopsCollectionPage />} />
                     <Route path="/product/:id" element={<ProductDetailPage />} />
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/wishlist" element={<WishlistPage />} />
@@ -47,6 +52,7 @@ export default function App() {
                 </main>
                 <Footer />
                 <CartDrawer />
+                <FloatingWhatsAppButton />
                 <Toast />
               </div>
             </BrowserRouter>

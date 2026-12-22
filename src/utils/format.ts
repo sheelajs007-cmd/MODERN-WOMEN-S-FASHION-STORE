@@ -1,3 +1,5 @@
+import type { ClothingSize, Product, SareeSize } from '../types';
+
 export function formatINR(amount: number): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -6,7 +8,20 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
-export const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
+export const ALL_SIZES: readonly ClothingSize[] = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] as const;
+
+export const SAREE_FREE_SIZE: SareeSize = 'Free Size (5.5m + Unstitched Blouse)';
+
+export function isSareeProduct(product: Pick<Product, 'subcategory' | 'name'>): boolean {
+  return (
+    product.subcategory.toLowerCase().includes('saree') ||
+    product.name.toLowerCase().includes('saree')
+  );
+}
+
+export function formatSizeLabel(size: string): string {
+  return size.toLowerCase().startsWith('free size') ? size : `Size ${size}`;
+}
 
 export const FREE_SHIPPING_THRESHOLD = 3999;
 export const STANDARD_SHIPPING_FEE = 199;

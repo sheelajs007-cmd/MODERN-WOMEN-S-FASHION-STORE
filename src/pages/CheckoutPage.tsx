@@ -4,7 +4,7 @@ import { CheckCircle2, Info, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { OrderRecord } from '../types';
-import { formatINR } from '../utils/format';
+import { formatINR, formatSizeLabel } from '../utils/format';
 import EditorialImage from '../components/EditorialImage';
 
 interface FormErrors {
@@ -200,7 +200,7 @@ export default function CheckoutPage() {
                   <div className="min-w-0">
                     <p className="text-[#171717] truncate">{item.name}</p>
                     <p className="text-xs text-[#665F57]">
-                      Size {item.size} · {item.color} · Qty {item.quantity}
+                      {formatSizeLabel(item.size)} · {item.color} · Qty {item.quantity}
                     </p>
                   </div>
                 </div>
@@ -509,7 +509,7 @@ export default function CheckoutPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-[#171717] truncate">{item.product.name}</p>
                     <p className="text-xs text-[#665F57] mt-0.5">
-                      Size {item.size} · {item.color} · Qty {item.quantity}
+                      {formatSizeLabel(item.size)} · {item.color} · Qty {item.quantity}
                     </p>
                     <p className="text-sm font-medium text-[#171717] tabular-nums mt-1.5">
                       {formatINR(item.product.price * item.quantity)}

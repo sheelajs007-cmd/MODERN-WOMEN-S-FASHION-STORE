@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { FREE_SHIPPING_THRESHOLD, formatINR } from '../utils/format';
+import { FREE_SHIPPING_THRESHOLD, formatINR, formatSizeLabel } from '../utils/format';
 import EditorialImage from '../components/EditorialImage';
 
 export default function CartPage() {
@@ -124,7 +124,13 @@ export default function CartPage() {
                     </div>
 
                     <p className="mt-2 text-xs text-[#665F57]">
-                      Size: <strong className="text-[#171717] font-medium">{item.size}</strong>
+                      {item.size.toLowerCase().startsWith('free size') ? (
+                        <strong className="text-[#171717] font-medium">{formatSizeLabel(item.size)}</strong>
+                      ) : (
+                        <>
+                          Size: <strong className="text-[#171717] font-medium">{item.size}</strong>
+                        </>
+                      )}
                       <span className="mx-2" aria-hidden="true">·</span>
                       Colour: <strong className="text-[#171717] font-medium">{item.color}</strong>
                     </p>

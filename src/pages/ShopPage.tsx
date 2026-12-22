@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
 import { CATEGORIES, PRODUCTS, getAllColorNames } from '../data/products';
-import { Product, Size } from '../types';
+import { ClothingSize, Product } from '../types';
 import { ALL_SIZES, formatINR } from '../utils/format';
 import ProductCard from '../components/ProductCard';
 import QuickViewModal from '../components/QuickViewModal';
@@ -24,7 +24,7 @@ export default function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState(urlCategory);
   const [selectedSubcategory, setSelectedSubcategory] = useState(urlSubcategory);
   const [selectedTag, setSelectedTag] = useState(urlTag);
-  const [selectedSizes, setSelectedSizes] = useState<Size[]>([]);
+  const [selectedSizes, setSelectedSizes] = useState<ClothingSize[]>([]);
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number>(MAX_CATALOG_PRICE);
   const [sortBy, setSortBy] = useState<SortOption>('newest');
@@ -48,7 +48,7 @@ export default function ShopPage() {
     [selectedCategory]
   );
 
-  const toggleSize = (size: Size) => {
+  const toggleSize = (size: ClothingSize) => {
     setSelectedSizes((prev) =>
       prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
     );
@@ -62,6 +62,21 @@ export default function ShopPage() {
     );
   };
 
+  // Lock body scroll when mobile filter drawer is open
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileFiltersOpen]);
+
   const handleCategoryChange = (cat: string) => {
     setSelectedCategory(cat);
     setSelectedSubcategory('');
@@ -69,6 +84,34 @@ export default function ShopPage() {
     const next = new URLSearchParams();
     if (cat !== 'all') next.set('category', cat);
     if (searchText.trim()) next.set('q', searchText.trim());
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleSubcategoryChange = (sub: string) => {
+    setSelectedSubcategory(sub);
+    const next = new URLSearchParams(searchParams);
+    if (sub) {
+      next.set('subcategory', sub);
+    } else {
+      next.delete('subcategory');
+    }
+    if (searchText.trim()) {
+      next.set('q', searchText.trim());
+    } else {
+      next.delete('q');
+    }
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleClearTag = () => {
+    setSelectedTag('');
+    const next = new URLSearchParams(searchParams);
+    next.delete('tag');
+    if (searchText.trim()) {
+      next.set('q', searchText.trim());
+    } else {
+      next.delete('q');
+    }
     setSearchParams(next, { replace: true });
   };
 
@@ -198,7 +241,7 @@ export default function ShopPage() {
                   <div className="pl-3 mt-1.5 mb-2 space-y-1 border-l border-[#E4DDD2]">
                     <button
                       type="button"
-                      onClick={() => setSelectedSubcategory('')}
+                      onClick={() => handleSubcategoryChange('')}
                       className={`block text-xs py-0.5 transition-colors ${
                         !selectedSubcategory
                           ? 'text-[#8F6F3E] font-medium'
@@ -211,7 +254,7 @@ export default function ShopPage() {
                       <button
                         key={sub}
                         type="button"
-                        onClick={() => setSelectedSubcategory(sub)}
+                        onClick={() => handleSubcategoryChange(sub)}
                         className={`block text-xs py-0.5 transition-colors ${
                           selectedSubcategory === sub
                             ? 'text-[#8F6F3E] font-medium'
@@ -345,7 +388,7 @@ export default function ShopPage() {
             <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               <button
                 type="button"
-                onClick={() => setSelectedSubcategory('')}
+                onClick={() => handleSubcategoryChange('')}
                 className={`px-4 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors ${
                   !selectedSubcategory
                     ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
@@ -358,7 +401,7 @@ export default function ShopPage() {
                 <button
                   key={sub}
                   type="button"
-                  onClick={() => setSelectedSubcategory(sub)}
+                  onClick={() => handleSubcategoryChange(sub)}
                   className={`px-4 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors ${
                     selectedSubcategory === sub
                       ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
@@ -368,6 +411,24 @@ export default function ShopPage() {
                   {sub}
                 </button>
               ))}
+              {selectedCategory === 'ethnic-wear' && (
+                <Link
+                  to="/collections/sarees"
+                  className="px-4 py-2 text-xs whitespace-nowrap shrink-0 border border-[#B08D57] bg-[#1E242C] text-[#DFC496] hover:bg-[#222933] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  Curated Sarees Edit
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
+              {selectedCategory === 'tops' && (
+                <Link
+                  to="/collections/tops"
+                  className="px-4 py-2 text-xs whitespace-nowrap shrink-0 border border-[#B08D57] bg-[#1E242C] text-[#DFC496] hover:bg-[#222933] inline-flex items-center gap-1.5 transition-colors"
+                >
+                  Curated Tops Edit
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -431,7 +492,7 @@ export default function ShopPage() {
             {selectedTag && (
               <button
                 type="button"
-                onClick={() => setSelectedTag('')}
+                onClick={handleClearTag}
                 className="inline-flex items-center gap-1 text-[#171717] underline underline-offset-4 decoration-[#B08D57]"
               >
                 {selectedTag} <X className="w-3 h-3" />
@@ -440,7 +501,7 @@ export default function ShopPage() {
             {selectedSubcategory && (
               <button
                 type="button"
-                onClick={() => setSelectedSubcategory('')}
+                onClick={() => handleSubcategoryChange('')}
                 className="inline-flex items-center gap-1 text-[#171717] underline underline-offset-4 decoration-[#B08D57]"
               >
                 {selectedSubcategory} <X className="w-3 h-3" />

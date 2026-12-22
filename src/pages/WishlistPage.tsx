@@ -4,7 +4,7 @@ import { Heart, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
 import { useWishlist } from '../context/WishlistContext';
 import { useCart } from '../context/CartContext';
 import { Product, Size } from '../types';
-import { formatINR } from '../utils/format';
+import { SAREE_FREE_SIZE, formatINR, isSareeProduct } from '../utils/format';
 import EditorialImage from '../components/EditorialImage';
 
 export default function WishlistPage() {
@@ -135,9 +135,13 @@ export default function WishlistPage() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() =>
-                          setSizePickers((prev) => ({ ...prev, [product.id]: true }))
-                        }
+                        onClick={() => {
+                          if (isSareeProduct(product)) {
+                            handleMoveToCart(product, SAREE_FREE_SIZE);
+                            return;
+                          }
+                          setSizePickers((prev) => ({ ...prev, [product.id]: true }));
+                        }}
                         className="w-full h-10 bg-[#171717] hover:bg-[#2A2826] text-[#F8F5F0] text-[11px] tracking-[0.1em] uppercase font-medium flex items-center justify-center gap-2 transition-colors"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" strokeWidth={1.6} />

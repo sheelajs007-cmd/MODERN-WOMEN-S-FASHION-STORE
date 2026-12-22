@@ -12,10 +12,29 @@ import {
   ShieldCheck,
   ChevronDown,
   X,
+  Check,
 } from 'lucide-react';
 import { PRODUCTS, getProductById } from '../data/products';
+import {
+  curatedSareeToProduct,
+  getCuratedSareeById,
+} from '../data/sarees';
+import {
+  curatedTopToProduct,
+  getCuratedTopById,
+} from '../data/tops';
 import { Product, Size } from '../types';
-import { SIZE_GUIDE_ROWS, formatINR } from '../utils/format';
+import {
+  SAREE_FREE_SIZE,
+  SIZE_GUIDE_ROWS,
+  formatINR,
+  isSareeProduct,
+} from '../utils/format';
+import {
+  buildSareeModelWhatsAppUrl,
+  buildTopModelWhatsAppUrl,
+} from '../utils/whatsapp';
+import WhatsAppIcon from '../components/WhatsAppIcon';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import EditorialImage from '../components/EditorialImage';
@@ -28,7 +47,13 @@ export default function ProductDetailPage() {
   const { addToCart } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
-  const product = id ? getProductById(id) : undefined;
+  const curatedSaree = id ? getCuratedSareeById(id) : undefined;
+  const curatedTop = id ? getCuratedTopById(id) : undefined;
+  const product = id
+    ? getProductById(id) ??
+      (curatedSaree ? curatedSareeToProduct(curatedSaree) : undefined) ??
+      (curatedTop ? curatedTopToProduct(curatedTop) : undefined)
+    : undefined;
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState<Size | null>(null);
@@ -39,10 +64,12 @@ export default function ProductDetailPage() {
   const [openAccordion, setOpenAccordion] = useState<'details' | 'care' | 'shipping' | null>('details');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
 
+  const isSaree = product ? isSareeProduct(product) : false;
+
   useEffect(() => {
     if (product) {
       setActiveImageIdx(0);
-      setSelectedSize(null);
+      setSelectedSize(isSareeProduct(product) ? SAREE_FREE_SIZE : null);
       setSelectedColor(product.colors[0].name);
       setQuantity(1);
       setSizeError(false);
@@ -79,21 +106,23 @@ export default function ProductDetailPage() {
   const activeImg = product.images[activeImageIdx] || product.images[0];
 
   const handleAddToCart = () => {
-    if (!selectedSize) {
+    const sizeToAdd = isSaree ? SAREE_FREE_SIZE : selectedSize;
+    if (!sizeToAdd) {
       setSizeError(true);
       document.getElementById('size-selector')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    addToCart(product, selectedSize, selectedColor || product.colors[0].name, quantity, true);
+    addToCart(product, sizeToAdd, selectedColor || product.colors[0].name, quantity, true);
   };
 
   const handleBuyNow = () => {
-    if (!selectedSize) {
+    const sizeToAdd = isSaree ? SAREE_FREE_SIZE : selectedSize;
+    if (!sizeToAdd) {
       setSizeError(true);
       document.getElementById('size-selector')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    addToCart(product, selectedSize, selectedColor || product.colors[0].name, quantity, false);
+    addToCart(product, sizeToAdd, selectedColor || product.colors[0].name, quantity, false);
     navigate('/checkout');
   };
 
@@ -110,6 +139,28 @@ export default function ProductDetailPage() {
           >
             {product.categoryLabel}
           </Link>
+          {curatedSaree && (
+            <>
+              <ChevronRight className="w-3 h-3 shrink-0" />
+              <Link
+                to="/collections/sarees"
+                className="hover:text-[#171717] whitespace-nowrap"
+              >
+                Sarees
+              </Link>
+            </>
+          )}
+          {curatedTop && (
+            <>
+              <ChevronRight className="w-3 h-3 shrink-0" />
+              <Link
+                to="/collections/tops"
+                className="hover:text-[#171717] whitespace-nowrap"
+              >
+                Tops Collection
+              </Link>
+            </>
+          )}
           <ChevronRight className="w-3 h-3 shrink-0" />
           <span className="text-[#171717] truncate">{product.name}</span>
         </nav>
@@ -121,7 +172,11 @@ export default function ProductDetailPage() {
           {/* Left: Gallery */}
           <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 lg:sticky lg:top-24">
             {/* Thumbnails */}
-            <div className="grid grid-cols-3 sm:flex sm:flex-col gap-3 sm:w-24 shrink-0">
+            <div
+              className={`grid ${
+                product.images.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'
+              } sm:flex sm:flex-col gap-3 sm:w-24 shrink-0`}
+            >
               {product.images.map((img, i) => (
                 <button
                   key={i}
@@ -239,54 +294,72 @@ export default function ProductDetailPage() {
               </div>
             </div>
 
-            {/* Size Selection (Required) */}
+            {/* Size Selection (Free Size pre-selected for Sarees, Required XS–XXL for apparel) */}
             <div id="size-selector" className="mt-7">
-              <div className="flex items-center justify-between mb-3">
-                <p className="text-xs text-[#665F57]">
-                  Select Size{' '}
-                  {selectedSize ? (
-                    <span className="text-[#171717] font-medium">— {selectedSize}</span>
-                  ) : (
-                    <span className="text-[#8E867C]">(Required)</span>
-                  )}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-1.5 text-xs text-[#171717] underline underline-offset-4 decoration-[#B08D57] hover:text-[#8F6F3E]"
-                >
-                  <Ruler className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  Size Guide
-                </button>
-              </div>
-              <div className="grid grid-cols-6 gap-2">
-                {product.sizes.map((size) => {
-                  const active = selectedSize === size;
-                  return (
+              {isSaree ? (
+                <>
+                  <p className="text-xs text-[#665F57] mb-3">
+                    Size <span className="text-[#171717] font-medium">— {SAREE_FREE_SIZE}</span>
+                  </p>
+                  <button
+                    type="button"
+                    aria-pressed="true"
+                    className="w-full h-11 px-4 text-xs font-medium border bg-[#171717] text-[#F8F5F0] border-[#171717] inline-flex items-center justify-center gap-2"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#B08D57] shrink-0" strokeWidth={2} />
+                    <span>{SAREE_FREE_SIZE}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between mb-3">
+                    <p className="text-xs text-[#665F57]">
+                      Select Size{' '}
+                      {selectedSize ? (
+                        <span className="text-[#171717] font-medium">— {selectedSize}</span>
+                      ) : (
+                        <span className="text-[#8E867C]">(Required)</span>
+                      )}
+                    </p>
                     <button
-                      key={size}
                       type="button"
-                      onClick={() => {
-                        setSelectedSize(size);
-                        setSizeError(false);
-                      }}
-                      className={`h-11 text-xs font-medium border transition-colors ${
-                        active
-                          ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
-                          : sizeError
-                          ? 'bg-white border-[#C48282] text-[#171717]'
-                          : 'bg-white border-[#D8C8B5] text-[#171717] hover:border-[#171717]'
-                      }`}
+                      onClick={() => setSizeGuideOpen(true)}
+                      className="inline-flex items-center gap-1.5 text-xs text-[#171717] underline underline-offset-4 decoration-[#B08D57] hover:text-[#8F6F3E]"
                     >
-                      {size}
+                      <Ruler className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      Size Guide
                     </button>
-                  );
-                })}
-              </div>
-              {sizeError && (
-                <p className="mt-2 text-xs text-[#9C2F2F] font-medium">
-                  Please select a garment size before adding this piece to your bag.
-                </p>
+                  </div>
+                  <div className="grid grid-cols-6 gap-2">
+                    {product.sizes.map((size) => {
+                      const active = selectedSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSize(size);
+                            setSizeError(false);
+                          }}
+                          className={`h-11 text-xs font-medium border transition-colors ${
+                            active
+                              ? 'bg-[#171717] text-[#F8F5F0] border-[#171717]'
+                              : sizeError
+                              ? 'bg-white border-[#C48282] text-[#171717]'
+                              : 'bg-white border-[#D8C8B5] text-[#171717] hover:border-[#171717]'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {sizeError && (
+                    <p className="mt-2 text-xs text-[#9C2F2F] font-medium">
+                      Please select a garment size before adding this piece to your bag.
+                    </p>
+                  )}
+                </>
               )}
             </div>
 
@@ -349,6 +422,36 @@ export default function ProductDetailPage() {
               >
                 Buy Now (Demo Checkout)
               </button>
+
+              {curatedSaree && (
+                <a
+                  href={buildSareeModelWhatsAppUrl({
+                    subcategoryName: curatedSaree.subcategoryHeading,
+                    itemName: curatedSaree.title,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-12 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs tracking-[0.12em] uppercase font-medium flex items-center justify-center gap-2 transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  Order {curatedSaree.designModel} on WhatsApp
+                </a>
+              )}
+
+              {curatedTop && (
+                <a
+                  href={buildTopModelWhatsAppUrl({
+                    subcategoryName: curatedTop.categoryHeading,
+                    itemName: curatedTop.title,
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-12 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs tracking-[0.12em] uppercase font-medium flex items-center justify-center gap-2 transition-colors"
+                >
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  Order on WhatsApp
+                </a>
+              )}
             </div>
 
             {/* Subtle service notes */}

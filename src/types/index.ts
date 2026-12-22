@@ -5,7 +5,11 @@ export type CategorySlug =
   | 'western-wear'
   | 'occasion-wear';
 
-export type Size = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+export type ClothingSize = 'XS' | 'S' | 'M' | 'L' | 'XL' | 'XXL';
+
+export type SareeSize = 'Free Size (5.5m + Unstitched Blouse)';
+
+export type Size = ClothingSize | SareeSize;
 
 export interface ColorOption {
   name: string;

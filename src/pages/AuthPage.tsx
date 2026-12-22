@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Info, LogOut, Package, Heart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { MEDIA } from '../data/products';
-import { formatINR } from '../utils/format';
+import { formatINR, formatSizeLabel } from '../utils/format';
 import EditorialImage from '../components/EditorialImage';
 
 interface AuthPageProps {
@@ -145,7 +145,7 @@ export default function AuthPage({ defaultMode }: AuthPageProps) {
                     <div className="pt-4 space-y-2 text-xs text-[#554E46]">
                       {order.items.map((item, idx) => (
                         <p key={idx}>
-                          {item.quantity} × {item.name} (Size {item.size}, {item.color})
+                          {item.quantity} × {item.name} ({formatSizeLabel(item.size)}, {item.color})
                         </p>
                       ))}
                     </div>

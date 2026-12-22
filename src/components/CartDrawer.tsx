@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Minus, Plus, Trash2, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { FREE_SHIPPING_THRESHOLD, formatINR } from '../utils/format';
+import { FREE_SHIPPING_THRESHOLD, formatINR, formatSizeLabel } from '../utils/format';
 import EditorialImage from './EditorialImage';
 
 export default function CartDrawer() {
@@ -20,11 +20,17 @@ export default function CartDrawer() {
   } = useCart();
 
   useEffect(() => {
+    if (!isDrawerOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeDrawer();
     };
-    if (isDrawerOpen) window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [isDrawerOpen, closeDrawer]);
 
   if (!isDrawerOpen) return null;
@@ -124,7 +130,7 @@ export default function CartDrawer() {
                       </button>
                     </div>
                     <p className="mt-1 text-xs text-[#665F57]">
-                      Size {item.size}
+                      {formatSizeLabel(item.size)}
                       <span className="mx-1.5" aria-hidden="true">·</span>
                       {item.color}
                     </p>

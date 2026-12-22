@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Instagram, Mail, MapPin, Phone, ArrowRight } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { smoothScrollToTop } from './ScrollToTop';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const { showToast } = useToast();
+  const location = useLocation();
+
+  const handleLinkClick = (to: string) => {
+    const [targetPath, targetQuery = ''] = to.split('?');
+    const normalizedTarget = new URLSearchParams(targetQuery).toString();
+    const normalizedCurrent = new URLSearchParams(location.search).toString();
+    if (targetPath === location.pathname && normalizedTarget === normalizedCurrent) {
+      smoothScrollToTop();
+    }
+  };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,6 +39,7 @@ export default function Footer() {
           <div className="lg:col-span-4 space-y-5">
             <Link
               to="/"
+              onClick={() => handleLinkClick('/')}
               className="font-serif-display text-3xl tracking-[0.2em] text-[#F8F5F0] block"
             >
               ÉLORA
@@ -48,6 +60,7 @@ export default function Footer() {
               </a>
               <Link
                 to="/contact"
+                onClick={() => handleLinkClick('/contact')}
                 aria-label="Email ÉLORA"
                 className="w-9 h-9 border border-[#34302C] flex items-center justify-center text-[#D8C8B5] hover:border-[#B08D57] hover:text-[#B08D57] transition-colors"
               >
@@ -63,32 +76,32 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm text-[#CFC7BC]">
               <li>
-                <Link to="/shop?tag=new" className="hover:text-white transition-colors">
+                <Link to="/shop?tag=new" onClick={() => handleLinkClick('/shop?tag=new')} className="hover:text-white transition-colors">
                   New Arrivals
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=dresses" className="hover:text-white transition-colors">
+                <Link to="/shop?category=dresses" onClick={() => handleLinkClick('/shop?category=dresses')} className="hover:text-white transition-colors">
                   Dresses
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=tops" className="hover:text-white transition-colors">
+                <Link to="/shop?category=tops" onClick={() => handleLinkClick('/shop?category=tops')} className="hover:text-white transition-colors">
                   Tops
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=ethnic-wear" className="hover:text-white transition-colors">
+                <Link to="/shop?category=ethnic-wear" onClick={() => handleLinkClick('/shop?category=ethnic-wear')} className="hover:text-white transition-colors">
                   Ethnic Wear
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=western-wear" className="hover:text-white transition-colors">
+                <Link to="/shop?category=western-wear" onClick={() => handleLinkClick('/shop?category=western-wear')} className="hover:text-white transition-colors">
                   Western Wear
                 </Link>
               </li>
               <li>
-                <Link to="/shop?category=occasion-wear" className="hover:text-white transition-colors">
+                <Link to="/shop?category=occasion-wear" onClick={() => handleLinkClick('/shop?category=occasion-wear')} className="hover:text-white transition-colors">
                   Occasion Wear
                 </Link>
               </li>
@@ -102,27 +115,27 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm text-[#CFC7BC]">
               <li>
-                <Link to="/about" className="hover:text-white transition-colors">
+                <Link to="/about" onClick={() => handleLinkClick('/about')} className="hover:text-white transition-colors">
                   Our Story
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-white transition-colors">
+                <Link to="/contact" onClick={() => handleLinkClick('/contact')} className="hover:text-white transition-colors">
                   Contact Atelier
                 </Link>
               </li>
               <li>
-                <Link to="/wishlist" className="hover:text-white transition-colors">
+                <Link to="/wishlist" onClick={() => handleLinkClick('/wishlist')} className="hover:text-white transition-colors">
                   Saved Wishlist
                 </Link>
               </li>
               <li>
-                <Link to="/cart" className="hover:text-white transition-colors">
+                <Link to="/cart" onClick={() => handleLinkClick('/cart')} className="hover:text-white transition-colors">
                   Shopping Bag
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-white transition-colors">
+                <Link to="/login" onClick={() => handleLinkClick('/login')} className="hover:text-white transition-colors">
                   Account Access
                 </Link>
               </li>

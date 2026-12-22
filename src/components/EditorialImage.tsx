@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 
 interface EditorialImageProps {
@@ -10,6 +10,7 @@ interface EditorialImageProps {
   scale?: number;
   backdrop?: string;
   loading?: 'lazy' | 'eager';
+  darkFallback?: boolean;
 }
 
 export default function EditorialImage({
@@ -21,20 +22,36 @@ export default function EditorialImage({
   scale,
   backdrop = '#EFE9E0',
   loading = 'lazy',
+  darkFallback = false,
 }: EditorialImageProps) {
   const [hasError, setHasError] = useState(false);
 
-  if (hasError) {
+  // Reset error state whenever the source path changes (e.g., switching gallery slots)
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
+
+  if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center p-6 text-center select-none ${className}`}
-        style={{ backgroundColor: backdrop }}
+        className={`flex flex-col items-center justify-center p-4 text-center select-none border ${
+          darkFallback
+            ? 'border-white/10 text-[#F8F5F0]'
+            : 'border-[#E4DDD2] text-[#171717]'
+        } ${className}`}
+        style={{ backgroundColor: darkFallback ? '#171C23' : backdrop }}
         role="img"
         aria-label={alt}
       >
-        <Sparkles className="w-5 h-5 text-[#B08D57] mb-2" strokeWidth={1.3} />
-        <span className="font-serif-display text-lg tracking-wide text-[#171717]">ÉLORA</span>
-        <span className="mt-1 text-xs text-[#665F57] line-clamp-2 max-w-[180px]">{alt}</span>
+        <Sparkles className="w-5 h-5 text-[#B08D57] mb-2 shrink-0" strokeWidth={1.3} />
+        <span className="font-serif-display text-base tracking-wide">ÉLORA</span>
+        <span
+          className={`mt-1 text-[11px] line-clamp-2 max-w-[180px] ${
+            darkFallback ? 'text-[#CBD2DA]/80' : 'text-[#665F57]'
+          }`}
+        >
+          {alt}
+        </span>
       </div>
     );
   }
